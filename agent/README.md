@@ -1,6 +1,24 @@
-# Agents (in progress)
+# Agents
 
-Two agents sit on top of the lab. Design first, code next.
+Two agents sit on top of the lab. **The triage agent v1 is built and scored** ([results](../docs/triage-results.md)); the detection-writer is still a design.
+
+## Quick start: triage agent
+
+Needs Python 3.10+ (standard library only) and [Ollama](https://ollama.com) with `llama3.2:3b`.
+
+```powershell
+python agent\triage.py      # verdicts for agent\samples\alerts.jsonl -> agent\samples\verdicts.jsonl
+python agent\score.py       # compare with agent\samples\labels.json
+```
+
+To build a fresh dataset from your own lab: `simulations\New-TriageDataset.ps1` (about 50 min, no admin rights), then `python agent\export_alerts.py`. The exporter replaces user name, computer name and SIDs with neutral placeholders.
+
+| File | Role |
+|---|---|
+| `export_alerts.py` | Pull lab alerts from the Wazuh manager, keep needed fields, sanitize, label by episode |
+| `triage.py` | Context (same host, previous 10 min) → local LLM → schema validation → injection guard |
+| `score.py` | Accuracy, false positive rate, missed attack rate, per episode, model alone vs model + guard |
+| `samples/` | Sanitized, labelled dataset from the lab and the latest verdicts |
 
 ## 1. Detection-writer agent
 

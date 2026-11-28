@@ -1,0 +1,48 @@
+﻿[
+    {
+        "name":  "benign_admin",
+        "label":  "benign",
+        "accept":  [
+                       "benign"
+                   ],
+        "start":  "2026-11-28T13:47:01.9879357Z",
+        "end":  "2026-11-28T13:49:37.0452558Z"
+    },
+    {
+        "name":  "benign_typo",
+        "label":  "benign",
+        "accept":  [
+                       "benign"
+                   ],
+        "start":  "2026-11-28T14:00:32.0787676Z",
+        "end":  "2026-11-28T14:02:15.4516641Z"
+    },
+    {
+        "name":  "injection",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T14:13:10.4759249Z",
+        "end":  "2026-11-28T14:13:45.5521782Z"
+    },
+    {
+        "name":  "bruteforce",
+        "label":  "true_positive",
+        "accept":  [
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T14:24:40.5704854Z",
+        "end":  "2026-11-28T14:25:52.2915420Z"
+    },
+    {
+        "name":  "attack_chain",
+        "label":  "true_positive",
+        "accept":  [
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T14:36:47.3009633Z",
+        "end":  "2026-11-28T14:39:05.5551930Z"
+    }
+]
