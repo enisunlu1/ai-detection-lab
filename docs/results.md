@@ -25,3 +25,7 @@ Cleanup was checked after each run: no leftover scheduled task, Run value or tem
 ## Known tuning issue (open)
 
 `net user` starts `net.exe`, which starts `net1.exe`. Both process events match the discovery rule, so **two** `net` commands already reach the burst threshold of four. Options: count distinct commands instead of events, or skip `net1.exe` when its parent is `net.exe`. Left as is for now, because it is a good test case for the triage agent: the burst is real, but its severity is overstated.
+
+## Known false positive (open, found 2026-11-29)
+
+At startup the Wazuh agent runs `net user` as the machine account (`WS01$`, parent `wazuh-agent.exe`). With the `net1.exe` double count above, that alone fires the discovery burst (100133). Fix: exclude the agent's process tree and machine accounts (`subjectUserName` ending in `$`) from 100130-100133. Found by the harder triage dataset ([triage results](triage-results.md#set-2-a-harder-dataset-run-2026-11-29)).

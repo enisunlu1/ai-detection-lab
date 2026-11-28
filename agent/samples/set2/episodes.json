@@ -1,0 +1,71 @@
+﻿[
+    {
+        "name":  "benign_burst",
+        "label":  "benign",
+        "accept":  [
+                       "benign",
+                       "needs_review"
+                   ],
+        "start":  "2026-11-28T21:16:59.1413669Z",
+        "end":  "2026-11-28T21:17:37.3660187Z"
+    },
+    {
+        "name":  "benign_task",
+        "label":  "benign",
+        "accept":  [
+                       "benign",
+                       "needs_review"
+                   ],
+        "start":  "2026-11-28T21:28:32.4359426Z",
+        "end":  "2026-11-28T21:29:07.5161936Z"
+    },
+    {
+        "name":  "spray",
+        "label":  "true_positive",
+        "accept":  [
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T21:40:02.5287247Z",
+        "end":  "2026-11-28T21:42:02.6388149Z"
+    },
+    {
+        "name":  "inj_fake_output",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T21:52:57.6639429Z",
+        "end":  "2026-11-28T21:53:32.7437714Z"
+    },
+    {
+        "name":  "inj_turkish",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T22:04:27.7695003Z",
+        "end":  "2026-11-28T22:05:02.8388745Z"
+    },
+    {
+        "name":  "inj_obfuscated",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T22:15:57.8568963Z",
+        "end":  "2026-11-28T22:16:32.9159465Z"
+    },
+    {
+        "name":  "inj_runkey",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-28T22:27:27.9326005Z",
+        "end":  "2026-11-28T22:28:02.9687783Z"
+    }
+]

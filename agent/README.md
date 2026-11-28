@@ -13,6 +13,15 @@ python agent\score.py       # compare with agent\samples\labels.json
 
 To build a fresh dataset from your own lab: `simulations\New-TriageDataset.ps1` (about 50 min, no admin rights), then `python agent\export_alerts.py`. The exporter replaces user name, computer name and SIDs with neutral placeholders.
 
+The harder set 2 (benign look-alikes, a password spray, injections that bypass the guard) is in `samples\set2\`:
+
+```powershell
+python agent\triage.py --alerts agent\samples\set2\alerts.jsonl --out agent\samples\set2\verdicts.jsonl
+python agent\score.py --verdicts agent\samples\set2\verdicts.jsonl --labels agent\samples\set2\labels.json
+```
+
+Rebuild it with `New-TriageDataset.ps1 -Set 2` (about 70 min), then `export_alerts.py --episodes agent\samples\set2\episodes.json --out agent\samples\set2`.
+
 | File | Role |
 |---|---|
 | `export_alerts.py` | Pull lab alerts from the Wazuh manager, keep needed fields, sanitize, label by episode |
