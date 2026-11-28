@@ -1,0 +1,90 @@
+# AI-Assisted Detection Lab
+
+[![validate](https://github.com/enisunlu1/ai-detection-lab/actions/workflows/validate.yml/badge.svg)](https://github.com/enisunlu1/ai-detection-lab/actions/workflows/validate.yml)
+
+A home SOC lab where AI agents help with the two most time-consuming parts of SIEM work: **writing detections** and **triaging alerts**. A human approves every change.
+
+> 🚧 **Work in progress.** Built in public, week of 28 Nov 2026. See [Roadmap](#roadmap) for what works today.
+
+## Why I built this
+
+I have been actively using SIEM since 2022, mainly Logsign: creating alarms, tuning existing ones and building reports. Most of that time went into repetitive work: drafting correlation rules, chasing false positives and summarising alerts for reports. This lab tests how far AI agents can take over that work and where a human still has to make the call.
+
+Everything here is built from scratch on public tools. No rules, logs or data from any employer are used.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Windows PC
+        A[Windows endpoint<br/>Wazuh agent] -->|events| M
+        subgraph Docker
+            M[Wazuh manager<br/>rules + correlation] --> I[(Wazuh indexer)]
+            I --> D[Wazuh dashboard]
+        end
+    end
+    S[Simulations<br/>benign attack-like events] --> A
+    DW[Detection-writer agent] -->|Sigma rule + tests<br/>pull request| R[(This repo)]
+    R -->|human review + deploy| M
+    I -->|new alerts| TA[Triage agent]
+    TA -->|verdict + evidence| H[Analyst / report]
+```
+
+## What's inside
+
+| Path | Contents |
+|---|---|
+| [`detections/sigma/`](detections/sigma/) | Vendor-neutral **Sigma** rules, which convert to Splunk, QRadar, Elastic and others |
+| [`detections/wazuh/`](detections/wazuh/) | The same detections as Wazuh custom rules |
+| [`lab/`](lab/) | One-command Wazuh setup on Docker Desktop, plus rule deployment |
+| [`simulations/`](simulations/) | Harmless scripts that trigger each detection and clean up after themselves |
+| [`agent/`](agent/) | Detection-writer and triage agents (design + code) |
+| [`tests/`](tests/) + [CI](.github/workflows/validate.yml) | Every rule is validated on each push, and the repo is scanned for leaked secrets |
+| [`docs/`](docs/) | Notes, incl. mapping commercial SIEM concepts to Wazuh/Sigma |
+
+## Detections
+
+| Detection | ATT&CK | Sigma | Wazuh rule | Simulation |
+|---|---|---|---|---|
+| Brute force: 5+ failed logons / 2 min / same account | T1110 | ✅ (correlation rule) | 100100, 100101 | `bruteforce` |
+| User added to local Administrators (SID-based, works on Turkish Windows) | T1098 | ✅ | 100110 | `localadmin` |
+| PowerShell with encoded command | T1059.001, T1027 | ✅ | 100120 | `encodedps` |
+
+## Quick start
+
+```powershell
+git clone https://github.com/enisunlu1/ai-detection-lab.git
+cd ai-detection-lab\lab
+.\setup-wazuh.ps1          # Wazuh in Docker
+# install the agent + audit policies: see lab\README.md
+.\deploy-rules.ps1         # load custom rules
+..\simulations\Invoke-LabSimulation.ps1 -Scenario all
+```
+
+Then filter the dashboard by `rule.groups:lab_detection`.
+
+## Roadmap
+
+- [x] Repo structure, CI (Sigma validation + secret scanning)
+- [x] First 3 detections in Sigma and Wazuh format, with simulations
+- [x] Lab running end-to-end: all 3 detections (4 Wazuh rules) fire from the simulations
+- [ ] Screenshots of alerts firing in the dashboard
+- [ ] Triage agent v1: classify alerts with evidence, scored against labelled simulations
+- [ ] Detection-writer agent v1: description → Sigma → tests → PR
+- [ ] Results write-up: accuracy, false positives, where the agent failed and why
+- [ ] Demo video
+
+## Security notes
+
+- Lab only. Run simulations on a machine you own.
+- Alert content is untrusted input to the agents (prompt-injection aware design, see [`agent/`](agent/)).
+- Agents are read-only. No automated response actions without human approval.
+- `gitleaks` runs in CI and as a pre-commit hook.
+
+---
+
+### 🇹🇷 Türkçe özet
+
+Bu proje, SIEM'de en çok zaman alan iki işi (alarm/korelasyon kuralı yazmak ve gelen alarmları önceliklendirmek) AI agent'larla otomatikleştirmeyi deniyor. Ortam ev laboratuvarı: Docker'da Wazuh ve izlenen bir Windows uç nokta. Kurallar Sigma formatında yazılıyor, böylece Logsign, QRadar, Splunk gibi farklı SIEM'lere taşınabiliyor. Her değişikliği bir insan onaylıyor.
+
+**Author:** [@enisunlu1](https://github.com/enisunlu1) · LinkedIn: _add link_

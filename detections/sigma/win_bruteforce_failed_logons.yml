@@ -1,0 +1,47 @@
+title: Windows Failed Logon
+id: 114347f5-31e2-4e64-b474-ed8f54414e98
+name: win_failed_logon
+status: experimental
+description: Single failed Windows logon (Event ID 4625). Used as the base event for the brute-force correlation below.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.credential-access
+    - attack.t1110
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4625
+    condition: selection
+falsepositives:
+    - Users mistyping their password
+level: low
+---
+title: Possible Brute Force - Repeated Failed Logons For One Account
+id: 85a71264-e4f5-429a-92d7-a6ba00232f88
+status: experimental
+description: |
+    Five or more failed logons against the same account within two minutes.
+    Tuning note: on real networks, service accounts with stale passwords are the
+    classic false positive. Exclude them by name instead of raising the threshold.
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.credential-access
+    - attack.t1110
+correlation:
+    type: event_count
+    rules:
+        - win_failed_logon
+    group-by:
+        - TargetUserName
+    timespan: 2m
+    condition:
+        gte: 5
+falsepositives:
+    - Service accounts or scheduled tasks with an expired password
+level: medium

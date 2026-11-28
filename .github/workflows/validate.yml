@@ -1,0 +1,32 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  detections:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: pip install sigma-cli pysigma pytest
+      - name: sigma check
+        run: sigma check --fail-on-error --fail-on-issues detections/sigma
+      - name: Rule quality tests
+        run: pytest -q tests
+      - name: Wazuh rules are well-formed XML
+        run: python -c "import xml.dom.minidom as m; m.parse('detections/wazuh/local_rules.xml')"
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,26 @@
+# Upstream Wazuh deployment (cloned by lab/setup-wazuh.ps1, contains generated certs)
+lab/wazuh-docker/
+
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*credentials*
+*secret*
+
+# Raw lab data (may contain hostnames/usernames) - commit only sanitized samples
+data/raw/
+*.evtx
+alerts*.json
+!agent/samples/*.json
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Local notes
+github.txt

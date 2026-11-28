@@ -1,0 +1,56 @@
+<!--
+  ai-detection-lab: Wazuh custom rules
+  Hand-translated from the Sigma rules in ../sigma/ (Wazuh has no official Sigma backend).
+  Custom rule IDs must stay in the 100000-120000 range.
+  Deploy with: lab/deploy-rules.ps1
+-->
+<group name="lab_detection,">
+
+  <!-- Sigma: win_bruteforce_failed_logons.yml (base event) -->
+  <rule id="100100" level="5">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4625$</field>
+    <description>[lab] Windows logon failure for user $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <!-- Sigma: win_bruteforce_failed_logons.yml (correlation: 5 failures / 2 min / same user) -->
+  <rule id="100101" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>[lab] Possible brute force: 5+ failed logons for $(win.eventdata.targetUserName) within 2 minutes</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- Sigma: win_user_added_to_local_admins.yml -->
+  <rule id="100110" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4732$</field>
+    <field name="win.eventdata.targetSid">^S-1-5-32-544$</field>
+    <description>[lab] $(win.eventdata.memberSid) added to local Administrators by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>group_changed,</group>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_powershell_encoded_command.yml (Security 4688 with command-line auditing) -->
+  <rule id="100120" level="8">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(e|ec|enc|encodedcommand)\s</field>
+    <description>[lab] PowerShell started with an encoded command</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+  </rule>
+
+</group>

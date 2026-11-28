@@ -1,0 +1,27 @@
+title: User Added To Local Administrators Group
+id: 3365d389-467d-4fb9-afa1-337aacf151f4
+status: experimental
+description: |
+    A member was added to the built-in local Administrators group (SID S-1-5-32-544).
+    Attackers do this for persistence and privilege escalation. Matching on the SID
+    instead of the group name keeps the rule working on non-English Windows
+    (e.g. "Yöneticiler" on Turkish systems).
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4732
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4732
+        TargetSid: S-1-5-32-544
+    condition: selection
+falsepositives:
+    - Legitimate administration by IT staff (correlate with a change ticket)
+level: high

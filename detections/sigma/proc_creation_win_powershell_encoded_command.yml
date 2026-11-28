@@ -1,0 +1,34 @@
+title: PowerShell Started With An Encoded Command
+id: 0edafca1-dd87-4f57-825e-0d620e74d33f
+status: experimental
+description: |
+    PowerShell launched with -EncodedCommand (or its short forms). Base64-encoded
+    commands are often used to hide malicious scripts from casual review and
+    simple string matching.
+references:
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.execution
+    - attack.t1059.001
+    - attack.defense-evasion
+    - attack.t1027
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_cli:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+            - ' -e '
+            - ' -ec '
+    condition: all of selection_*
+falsepositives:
+    - Some management and deployment tools (SCCM, Intune scripts) use encoded commands
+level: medium
