@@ -1,0 +1,34 @@
+title: Certutil Used To Decode, Encode Or Download Files
+id: ff98071a-c557-4bd0-b647-63aec59f1ec0
+status: experimental
+description: |
+    certutil.exe is a signed Windows binary for certificate management. Attackers
+    abuse it to Base64-decode payloads (-decode), hide data (-encode) or download
+    files (-urlcache). Legitimate use of these flags on workstations is rare.
+references:
+    - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.stealth
+    - attack.t1140
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith: '\certutil.exe'
+    selection_cli:
+        CommandLine|contains:
+            - '-decode'
+            - '-encode'
+            - '-urlcache'
+            - '/decode'
+            - '/encode'
+            - '/urlcache'
+    condition: all of selection_*
+falsepositives:
+    - Admin scripts that convert certificates between formats
+level: high

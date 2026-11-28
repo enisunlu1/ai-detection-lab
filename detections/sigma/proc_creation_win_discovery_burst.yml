@@ -1,0 +1,73 @@
+title: Windows Discovery Command
+id: 95548c6c-29db-4c9b-a866-d06f20c64639
+name: win_discovery_command
+status: experimental
+description: |
+    A single built-in reconnaissance command (whoami, net user/group, systeminfo,
+    ipconfig /all, nltest, quser). Harmless on its own; used as the base event for
+    the burst correlation below.
+references:
+    - https://attack.mitre.org/techniques/T1082/
+    - https://attack.mitre.org/techniques/T1087/001/
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.discovery
+    - attack.t1082
+    - attack.t1087.001
+    - attack.t1033
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_simple:
+        Image|endswith:
+            - '\whoami.exe'
+            - '\systeminfo.exe'
+            - '\nltest.exe'
+            - '\quser.exe'
+    selection_net:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+        CommandLine|contains:
+            - ' user'
+            - ' group'
+            - ' localgroup'
+            - ' accounts'
+    selection_ipconfig:
+        Image|endswith: '\ipconfig.exe'
+        CommandLine|contains: '/all'
+    condition: 1 of selection_*
+falsepositives:
+    - Admins and helpdesk staff troubleshooting
+    - Inventory and monitoring agents
+level: low
+---
+title: Burst Of Discovery Commands By One User
+id: 299d8b75-0b8c-42fb-a40b-057719574bf2
+status: experimental
+description: |
+    Four or more reconnaissance commands by the same user within five minutes.
+    This is the classic "hands on keyboard" pattern right after initial access.
+    Tuning note: exclude known admin/inventory accounts by name; do not raise the
+    threshold, attackers rarely run more than 4-6 of these.
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.discovery
+    - attack.t1082
+    - attack.t1087.001
+correlation:
+    type: event_count
+    rules:
+        - win_discovery_command
+    group-by:
+        - User
+    timespan: 5m
+    condition:
+        gte: 4
+falsepositives:
+    - Admin troubleshooting sessions
+    - Login scripts that collect inventory
+level: medium

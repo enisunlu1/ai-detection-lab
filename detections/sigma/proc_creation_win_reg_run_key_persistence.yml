@@ -1,0 +1,27 @@
+title: Run Key Persistence Added With reg.exe
+id: 9e309586-5db4-4f96-9212-1c1a734dc403
+status: experimental
+description: |
+    reg.exe adding a value under a Run / RunOnce key, so a program starts at every
+    logon. Works without admin rights in HKCU, which makes it a favourite first
+    persistence step.
+references:
+    - https://attack.mitre.org/techniques/T1547/001/
+author: enisunlu1
+date: 2026-11-28
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\reg.exe'
+        CommandLine|contains|all:
+            - ' add '
+            - '\CurrentVersion\Run'
+    condition: selection
+falsepositives:
+    - Installers that register a startup program via a batch script
+level: medium

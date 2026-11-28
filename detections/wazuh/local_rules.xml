@@ -53,4 +53,90 @@
     </mitre>
   </rule>
 
+  <!-- Sigma: proc_creation_win_discovery_burst.yml (base events, one rule per selection) -->
+  <rule id="100130" level="3">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(whoami|systeminfo|nltest|quser)\.exe$</field>
+    <description>[lab] Discovery command: $(win.eventdata.newProcessName)</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1033</id>
+    </mitre>
+    <group>lab_discovery,</group>
+  </rule>
+
+  <rule id="100131" level="3">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\net1?\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s(user|group|localgroup|accounts)\b</field>
+    <description>[lab] Discovery command: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1087.001</id>
+    </mitre>
+    <group>lab_discovery,</group>
+  </rule>
+
+  <rule id="100132" level="3">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\ipconfig\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/all</field>
+    <description>[lab] Discovery command: ipconfig /all</description>
+    <mitre>
+      <id>T1016</id>
+    </mitre>
+    <group>lab_discovery,</group>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_discovery_burst.yml (correlation: 4 discovery commands / 5 min / same user) -->
+  <rule id="100133" level="10" frequency="4" timeframe="300" ignore="300">
+    <if_matched_group>lab_discovery</if_matched_group>
+    <same_field>win.eventdata.subjectUserName</same_field>
+    <description>[lab] Burst of discovery commands by $(win.eventdata.subjectUserName) (4+ in 5 minutes)</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1087.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_certutil_encode_decode_download.yml -->
+  <rule id="100140" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\certutil\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)[-/](decode|encode|urlcache)\b</field>
+    <description>[lab] certutil used to decode/encode/download: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1140</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_schtasks_create.yml -->
+  <rule id="100150" level="8">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)[-/]create\b</field>
+    <description>[lab] Scheduled task created from the command line by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_reg_run_key_persistence.yml -->
+  <rule id="100160" level="8">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\reg\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\sadd\s.*\\+CurrentVersion\\+Run</field>
+    <!-- \\+ : Wazuh's eventchannel decoder keeps Windows paths with doubled backslashes -->
+    <description>[lab] Run key persistence added with reg.exe by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
 </group>

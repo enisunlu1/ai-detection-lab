@@ -49,6 +49,12 @@ flowchart LR
 | Brute force: 5+ failed logons / 2 min / same account | T1110 | ✅ (correlation rule) | 100100, 100101 | `bruteforce` |
 | User added to local Administrators (SID-based, works on Turkish Windows) | T1098 | ✅ | 100110 | `localadmin` |
 | PowerShell with encoded command | T1059.001, T1027 | ✅ | 100120 | `encodedps` |
+| Burst of discovery commands: 4+ in 5 min / same user | T1082, T1087.001 | ✅ (correlation rule) | 100130-100133 | `discovery` |
+| certutil used to decode, encode or download | T1140, T1105 | ✅ | 100140 | `certutil` |
+| Scheduled task created from the command line | T1053.005 | ✅ | 100150 | `schtask` |
+| Run key persistence added with reg.exe | T1547.001 | ✅ | 100160 | `runkey` |
+
+All of these fire in the lab. Results, what broke and how it was fixed: [docs/results.md](docs/results.md).
 
 ## Quick start
 
@@ -68,6 +74,7 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 - [x] Repo structure, CI (Sigma validation + secret scanning)
 - [x] First 3 detections in Sigma and Wazuh format, with simulations
 - [x] Lab running end-to-end: all 3 detections (4 Wazuh rules) fire from the simulations
+- [x] 4 more detections (discovery burst, certutil, scheduled task, Run key), all verified firing
 - [ ] Screenshots of alerts firing in the dashboard
 - [ ] Triage agent v1: classify alerts with evidence, scored against labelled simulations
 - [ ] Detection-writer agent v1: description → Sigma → tests → PR
