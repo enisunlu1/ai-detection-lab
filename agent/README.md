@@ -1,6 +1,6 @@
 # Agents
 
-Two agents sit on top of the lab. **The triage agent v1 is built and scored** ([results](../docs/triage-results.md)); the detection-writer is still a design.
+Two agents sit on top of the lab. **The triage agent (v2, with re-triage on correlation) is built and scored** ([results](../docs/triage-results.md)); the detection-writer is still a design.
 
 ## Quick start: triage agent
 
@@ -16,9 +16,9 @@ To build a fresh dataset from your own lab: `simulations\New-TriageDataset.ps1` 
 | File | Role |
 |---|---|
 | `export_alerts.py` | Pull lab alerts from the Wazuh manager, keep needed fields, sanitize, label by episode |
-| `triage.py` | Context (same host, previous 10 min) → local LLM → schema validation → injection guard |
+| `triage.py` | Context (same host, previous 10 min) → local LLM → schema validation → injection guard; re-triage of earlier alerts when a correlation fires (`--no-retriage` for v1) |
 | `score.py` | Accuracy, false positive rate, missed attack rate, per episode, model alone vs model + guard |
-| `samples/` | Sanitized, labelled dataset from the lab and the latest verdicts |
+| `samples/` | Sanitized, labelled dataset from the lab; `verdicts.jsonl` (v2) and `verdicts-v1.jsonl` |
 
 ## 1. Detection-writer agent
 

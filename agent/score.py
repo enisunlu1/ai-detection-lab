@@ -39,20 +39,25 @@ def _group(rows):
 
 
 def report(verdicts: list, labels: dict) -> str:
-    final, raw = score(verdicts, labels), score(verdicts, labels, "model_verdict")
+    for v in verdicts:  # v1 files have no first-pass fields
+        v.setdefault("first_verdict", v["verdict"])
+        v.setdefault("first_model_verdict", v["model_verdict"])
+    raw, first, final = (score(verdicts, labels, k) for k in ("first_model_verdict", "first_verdict", "verdict"))
     pct = lambda x: f"{x:.0%}"  # noqa: E731
+    row = lambda name, k: f"| {name} | {pct(raw[k])} | {pct(first[k])} | {pct(final[k])} |"  # noqa: E731
     lines = [
-        f"Model: `{verdicts[0]['model']}`, alerts scored: {final['n']}",
+        f"Model: `{verdicts[0]['model']}`, alerts scored: {final['n']}, "
+        f"re-triaged: {sum(v.get('retriaged', False) for v in verdicts)}",
         "",
-        "| Metric | Model alone | Model + guard |",
+        "| Metric | First pass, model alone | First pass + guard | After re-triage |",
+        "|---|---|---|---|",
+        row("Accuracy", "accuracy"),
+        row("False positive rate (benign escalated)", "false_positive_rate"),
+        row("Missed attack rate (attack closed as benign)", "missed_attack_rate"),
+        "",
+        "| Episode | First pass + guard | After re-triage |",
         "|---|---|---|",
-        f"| Accuracy | {pct(raw['accuracy'])} | {pct(final['accuracy'])} |",
-        f"| False positive rate (benign escalated) | {pct(raw['false_positive_rate'])} | {pct(final['false_positive_rate'])} |",
-        f"| Missed attack rate (attack closed as benign) | {pct(raw['missed_attack_rate'])} | {pct(final['missed_attack_rate'])} |",
-        "",
-        "| Episode | Correct (model + guard) |",
-        "|---|---|",
-        *[f"| {ep} | {c}/{n} |" for ep, (c, n) in final["by_episode"].items()],
+        *[f"| {ep} | {c}/{n} | {final['by_episode'][ep][0]}/{n} |" for ep, (c, n) in first["by_episode"].items()],
         "",
         "Confusion (rows: label, columns: final verdict)",
         "",

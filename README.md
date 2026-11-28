@@ -77,7 +77,8 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 - [x] 4 more detections (discovery burst, certutil, scheduled task, Run key), all verified firing
 - [ ] Screenshots of alerts firing in the dashboard
 - [x] Triage agent v1: classify alerts with evidence, scored against labelled simulations ([results](docs/triage-results.md): 74% accuracy, 0% false positives, prompt injection resisted)
-- [ ] Triage agent v2: re-triage earlier alerts when a correlation fires; compare models
+- [x] Triage agent v2: re-triage earlier alerts when a correlation fires ([results](docs/triage-results.md): 100% on the 23-alert set, missed attacks 26% → 0%; the guard caught a prompt injection the model fell for)
+- [ ] Harder dataset: benign bursts, more injection variants; compare a larger local model and Claude
 - [ ] Detection-writer agent v1: description → Sigma → tests → PR
 - [ ] Results write-up: accuracy, false positives, where the agent failed and why
 - [ ] Demo video

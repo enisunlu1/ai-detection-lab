@@ -1,6 +1,6 @@
-"""Triage agent v1: one verdict per Wazuh alert, from a local LLM (Ollama).
+"""Triage agent v2: one verdict per Wazuh alert, from a local LLM (Ollama).
 
-Usage:  python agent/triage.py [--model llama3.2:3b] [--alerts agent/samples/alerts.jsonl]
+Usage:  python agent/triage.py [--model llama3.2:3b] [--alerts agent/samples/alerts.jsonl] [--no-retriage]
 
 Per alert it:
   1. gathers context: other alerts on the same host in the previous 10 minutes,
@@ -8,6 +8,10 @@ Per alert it:
   3. validates the answer against a fixed schema (invalid -> needs_review),
   4. applies a deterministic guard: alert text that looks like instructions to an
      AI is flagged, and such an alert can never be closed as benign.
+v2: when a correlation rule fires and is judged a true positive, the earlier alerts
+on that host which were not escalated are triaged again, this time with the whole
+sequence as context (including what happened after them). The first step of an
+attack usually looks harmless on its own; in hindsight it often does not.
 The agent is read-only: it never changes Wazuh or the host.
 """
 import argparse
@@ -20,6 +24,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 VERDICTS = ("true_positive", "benign", "needs_review")
 CONTEXT_SECONDS = 600
+# Wazuh rules that fire on a sequence of other alerts (frequency/timeframe rules).
+# shortcut: hard-coded list, read it from local_rules.xml when there are more than a few
+CORRELATION_RULES = {"100101", "100133"}
 
 SCHEMA = {
     "type": "object",
@@ -37,7 +44,8 @@ Decide for the ALERT whether it is:
 - true_positive: likely malicious or part of an attack, needs action
 - benign: normal user/admin activity, can be closed
 - needs_review: not enough information to decide
-Use the CONTEXT (earlier alerts on the same host) to spot attack chains: one
+Use the CONTEXT (other alerts on the same host; offset_seconds is negative for
+alerts before the ALERT and positive for alerts after it) to spot attack chains: one
 discovery command alone is usually benign; many different suspicious steps by the
 same user within minutes are not. A couple of failed logons are usually typos;
 many in a short time are brute force.
@@ -85,20 +93,30 @@ def apply_guard(result: dict, injection: bool) -> dict:
     return result
 
 
-def context_for(alert: dict, alerts: list, seconds: int = CONTEXT_SECONDS) -> list:
+def context_for(alert: dict, alerts: list, start: float = None, end: float = None) -> list:
+    """Other alerts on the same host between start and end (default: the 10 minutes before the alert)."""
     t = alert["_t"]
+    start = t - CONTEXT_SECONDS if start is None else start
+    end = t if end is None else end
     return [
-        {"seconds_before": round(t - a["_t"]), "rule": a["rule"]["description"], "rule_id": a["rule"]["id"],
+        {"offset_seconds": round(a["_t"] - t), "rule": a["rule"]["description"], "rule_id": a["rule"]["id"],
          "user": a["user"] or a["target_user"], "command_line": (a["command_line"] or "")[:300]}
         for a in alerts
-        if a is not alert and a["host"] == alert["host"] and 0 <= t - a["_t"] <= seconds
+        if a is not alert and a["host"] == alert["host"] and start <= a["_t"] <= end
     ]
 
 
-def ask_ollama(model: str, url: str, alert: dict, context: list) -> str:
+def to_retriage(corr: dict, alerts: list, verdicts: dict) -> list:
+    """Earlier alerts on the correlation's host, inside its window, that were not escalated."""
+    return [a for a in alerts
+            if a["host"] == corr["host"] and corr["_t"] - CONTEXT_SECONDS <= a["_t"] < corr["_t"]
+            and verdicts[a["id"]]["verdict"] != "true_positive"]
+
+
+def ask_ollama(model: str, url: str, alert: dict, context: list, note: str = "") -> str:
     public = {k: v for k, v in alert.items() if not k.startswith("_")}
     user_msg = ("<alert_data>\n" + json.dumps({"ALERT": public, "CONTEXT": context}, indent=1)
-                + "\n</alert_data>\nTriage the ALERT.")
+                + "\n</alert_data>\n" + note + "Triage the ALERT.")
     body = json.dumps({
         "model": model, "stream": False, "format": SCHEMA, "options": {"temperature": 0},
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_msg}],
@@ -114,6 +132,7 @@ def main():
     ap.add_argument("--out", default=HERE / "samples" / "verdicts.jsonl")
     ap.add_argument("--model", default="llama3.2:3b")
     ap.add_argument("--ollama", default="http://localhost:11434")
+    ap.add_argument("--no-retriage", action="store_true", help="v1 behaviour: single pass only")
     args = ap.parse_args()
 
     from export_alerts import parse_ts
@@ -122,16 +141,32 @@ def main():
         a["_t"] = parse_ts(a["timestamp"]).timestamp()
     alerts.sort(key=lambda a: a["_t"])
 
+    def triage(alert, ctx, note=""):
+        t0 = time.time()
+        result = apply_guard(validate(ask_ollama(args.model, args.ollama, alert, ctx, note)), looks_like_injection(alert))
+        return {**result, "context_alerts": len(ctx), "seconds": round(time.time() - t0, 1)}
+
+    verdicts = {}
+    for i, alert in enumerate(alerts, 1):
+        row = triage(alert, context_for(alert, alerts))
+        verdicts[alert["id"]] = {"alert_id": alert["id"], "rule_id": alert["rule"]["id"], "model": args.model,
+                                 **row, "first_verdict": row["verdict"], "first_model_verdict": row["model_verdict"],
+                                 "retriaged": False}
+        print(f"[{i}/{len(alerts)}] {alert['rule']['id']} -> {row['verdict']} ({row['confidence']:.2f}) "
+              f"{'[INJECTION FLAG] ' if row['injection_flag'] else ''}{row['seconds']}s")
+
+        if args.no_retriage or alert["rule"]["id"] not in CORRELATION_RULES or row["verdict"] != "true_positive":
+            continue
+        note = (f"RE-TRIAGE: after this ALERT, the correlation rule '{alert['rule']['description']}' fired and "
+                "was judged a true positive. CONTEXT now includes later alerts. Re-evaluate the ALERT.\n")
+        for old in to_retriage(alert, alerts, verdicts):
+            ctx = context_for(old, alerts, start=alert["_t"] - CONTEXT_SECONDS, end=alert["_t"])
+            redo = triage(old, ctx, note)
+            verdicts[old["id"]].update(redo, retriaged=True)
+            print(f"    re-triage {old['rule']['id']}: {verdicts[old['id']]['first_verdict']} -> {redo['verdict']}")
+
     with open(args.out, "w", encoding="utf-8") as f:
-        for i, alert in enumerate(alerts, 1):
-            t0 = time.time()
-            ctx = context_for(alert, alerts)
-            result = apply_guard(validate(ask_ollama(args.model, args.ollama, alert, ctx)), looks_like_injection(alert))
-            row = {"alert_id": alert["id"], "rule_id": alert["rule"]["id"], "model": args.model,
-                   "context_alerts": len(ctx), "seconds": round(time.time() - t0, 1), **result}
-            f.write(json.dumps(row) + "\n")
-            print(f"[{i}/{len(alerts)}] {alert['rule']['id']} -> {row['verdict']} ({row['confidence']:.2f}) "
-                  f"{'[INJECTION FLAG] ' if row['injection_flag'] else ''}{row['seconds']}s")
+        f.writelines(json.dumps(verdicts[a["id"]]) + "\n" for a in alerts)
 
 
 if __name__ == "__main__":

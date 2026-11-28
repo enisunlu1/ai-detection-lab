@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agent"))
 
 from export_alerts import parse_ts, sanitizer, unescape  # noqa: E402
 from score import score  # noqa: E402
-from triage import apply_guard, context_for, looks_like_injection, validate  # noqa: E402
+from triage import apply_guard, context_for, looks_like_injection, to_retriage, validate  # noqa: E402
 
 
 def test_validate_accepts_good_output():
@@ -44,11 +44,26 @@ def test_unescape_and_timestamps():
     assert parse_ts("2026-11-28T13:43:15.874+0000") == parse_ts("2026-11-28T13:43:15.8740000Z")
 
 
+def _alerts(spec):
+    return [{"id": str(i), "_t": t, "host": h, "rule": {"description": "", "id": "1"}, "user": "u",
+             "target_user": None, "command_line": ""} for i, (t, h) in enumerate(spec)]
+
+
 def test_context_only_looks_back_on_same_host():
-    a = [{"_t": t, "host": h, "rule": {"description": "", "id": "1"}, "user": "u", "target_user": None,
-          "command_line": ""} for t, h in [(0, "A"), (500, "A"), (650, "A"), (650, "B"), (900, "A")]]
+    a = _alerts([(0, "A"), (500, "A"), (650, "A"), (650, "B"), (900, "A")])
     # 650 s ago is outside the 600 s window, host B and future alerts are ignored
-    assert [c["seconds_before"] for c in context_for(a[2], a)] == [150]
+    assert [c["offset_seconds"] for c in context_for(a[2], a)] == [-150]
+    # re-triage context can include later alerts
+    assert [c["offset_seconds"] for c in context_for(a[1], a, start=300, end=900)] == [150, 400]
+
+
+def test_retriage_picks_earlier_unescalated_alerts_on_same_host():
+    a = _alerts([(0, "A"), (100, "A"), (200, "B"), (300, "A"), (400, "A")])
+    corr = a[3]
+    verdicts = {"0": {"verdict": "benign"}, "1": {"verdict": "true_positive"},
+                "2": {"verdict": "benign"}, "3": {"verdict": "true_positive"}, "4": {"verdict": "benign"}}
+    # 0 is earlier + not escalated; 1 already escalated; 2 other host; 4 is after the correlation
+    assert [x["id"] for x in to_retriage(corr, a, verdicts)] == ["0"]
 
 
 def test_score_counts_accepted_verdicts():
