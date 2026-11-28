@@ -4,19 +4,22 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   detections:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install tooling
         run: pip install sigma-cli pysigma pytest
       - name: sigma check
         run: sigma check --fail-on-error --fail-on-issues detections/sigma
-      - name: Rule quality tests
+      - name: Rule and agent tests
         run: pytest -q tests
       - name: Wazuh rules are well-formed XML
         run: python -c "import xml.dom.minidom as m; m.parse('detections/wazuh/local_rules.xml')"
@@ -24,9 +27,12 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The CLI scans the whole history; gitleaks-action@v2 crashes on a repo's first push
+      # (it diffs from the parent of the root commit).
+      - name: gitleaks (full history)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact --verbose .
