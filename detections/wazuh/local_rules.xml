@@ -28,6 +28,18 @@
     <group>authentication_failures,</group>
   </rule>
 
+  <!-- Sigma: win_bruteforce_failed_logons.yml (correlation: 5 different accounts / 5 min / same source) -->
+  <rule id="100102" level="12" frequency="5" timeframe="300" ignore="300">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <different_field>win.eventdata.targetUserName</different_field>
+    <description>[lab] Possible password spray: failed logons for 5+ different accounts from $(win.eventdata.ipAddress) within 5 minutes</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
   <!-- Sigma: win_user_added_to_local_admins.yml -->
   <rule id="100110" level="12">
     <if_group>windows</if_group>
@@ -53,11 +65,14 @@
     </mitre>
   </rule>
 
-  <!-- Sigma: proc_creation_win_discovery_burst.yml (base events, one rule per selection) -->
+  <!-- Sigma: proc_creation_win_discovery_burst.yml (base events, one rule per selection).
+       The parent filter skips net1.exe started by net.exe (same command, counted once) and the
+       Wazuh agent's own inventory `net user`, which fired the burst rule on its own (2026-11-29). -->
   <rule id="100130" level="3">
     <if_group>windows</if_group>
     <field name="win.system.eventID">^4688$</field>
     <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(whoami|systeminfo|nltest|quser)\.exe$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2" negate="yes">(?i)\\(net|wazuh-agent)\.exe$</field>
     <description>[lab] Discovery command: $(win.eventdata.newProcessName)</description>
     <mitre>
       <id>T1082</id>
@@ -71,6 +86,7 @@
     <field name="win.system.eventID">^4688$</field>
     <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\net1?\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)\s(user|group|localgroup|accounts)\b</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2" negate="yes">(?i)\\(net|wazuh-agent)\.exe$</field>
     <description>[lab] Discovery command: $(win.eventdata.commandLine)</description>
     <mitre>
       <id>T1087.001</id>
@@ -83,6 +99,7 @@
     <field name="win.system.eventID">^4688$</field>
     <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\ipconfig\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)/all</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2" negate="yes">(?i)\\(net|wazuh-agent)\.exe$</field>
     <description>[lab] Discovery command: ipconfig /all</description>
     <mitre>
       <id>T1016</id>

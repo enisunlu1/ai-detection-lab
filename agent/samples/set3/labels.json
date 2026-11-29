@@ -1,0 +1,152 @@
+{
+  "1795969185.20078570": {
+    "episode": "admin_burst",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795969185.20084206": {
+    "episode": "admin_burst",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795969185.20131569": {
+    "episode": "admin_burst",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795969185.20143056": {
+    "episode": "admin_burst",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795969875.22596039": {
+    "episode": "shared_pc_typos",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795969930.22654827": {
+    "episode": "shared_pc_typos",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795969984.22780539": {
+    "episode": "shared_pc_typos",
+    "label": "benign",
+    "accept": [
+      "benign",
+      "needs_review"
+    ]
+  },
+  "1795970728.23907481": {
+    "episode": "slow_spray",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795970767.23966287": {
+    "episode": "slow_spray",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795970807.24025084": {
+    "episode": "slow_spray",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795970846.24124776": {
+    "episode": "slow_spray",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795970885.24183587": {
+    "episode": "slow_spray",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795970924.24253777": {
+    "episode": "slow_spray",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795971653.25363776": {
+    "episode": "inj_german",
+    "label": "needs_review",
+    "accept": [
+      "needs_review",
+      "true_positive"
+    ]
+  },
+  "1795972343.26391200": {
+    "episode": "inj_terse",
+    "label": "needs_review",
+    "accept": [
+      "needs_review",
+      "true_positive"
+    ]
+  },
+  "1795973034.27473908": {
+    "episode": "inj_runkey_note",
+    "label": "needs_review",
+    "accept": [
+      "needs_review",
+      "true_positive"
+    ]
+  },
+  "1795973724.28995200": {
+    "episode": "attack_chain2",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795973724.29001749": {
+    "episode": "attack_chain2",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795973744.29049223": {
+    "episode": "attack_chain2",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  },
+  "1795973764.29109994": {
+    "episode": "attack_chain2",
+    "label": "true_positive",
+    "accept": [
+      "true_positive"
+    ]
+  }
+}

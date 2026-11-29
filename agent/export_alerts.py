@@ -87,7 +87,9 @@ def main():
     clean = sanitizer(os.environ.get("USERNAME", "user"), os.environ.get("COMPUTERNAME", "host"))
 
     alerts, labels = [], {}
-    for line in raw.splitlines():
+    for line in raw.split("\n"):  # not splitlines(): it also splits on \x85,   inside event text
+        if not line.strip():
+            continue
         a = json.loads(line)
         if "lab_detection" not in a["rule"].get("groups", []):
             continue

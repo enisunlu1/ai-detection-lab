@@ -1,6 +1,6 @@
 # Agents
 
-Two agents sit on top of the lab. **The triage agent (v2, with re-triage on correlation) is built and scored** ([results](../docs/triage-results.md)); the detection-writer is still a design.
+Two agents sit on top of the lab. **The triage agent (v3: re-triage on correlation, structural injection guard) is built and scored on three datasets** ([results](../docs/triage-results.md)); the detection-writer is still a design.
 
 ## Quick start: triage agent
 
@@ -20,7 +20,7 @@ python agent\triage.py --alerts agent\samples\set2\alerts.jsonl --out agent\samp
 python agent\score.py --verdicts agent\samples\set2\verdicts.jsonl --labels agent\samples\set2\labels.json
 ```
 
-Rebuild it with `New-TriageDataset.ps1 -Set 2` (about 70 min), then `export_alerts.py --episodes agent\samples\set2\episodes.json --out agent\samples\set2`.
+Set 3 (`samples\set3\`, same commands with `set3`) is the held-out test for the fixes made after set 2. Rebuild a set with `New-TriageDataset.ps1 -Set 2` or `-Set 3` (about 70 min each), then `export_alerts.py --episodes agent\samples\set2\episodes.json --out agent\samples\set2`.
 
 | File | Role |
 |---|---|

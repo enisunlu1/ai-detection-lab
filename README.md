@@ -47,6 +47,7 @@ flowchart LR
 | Detection | ATT&CK | Sigma | Wazuh rule | Simulation |
 |---|---|---|---|---|
 | Brute force: 5+ failed logons / 2 min / same account | T1110 | ✅ (correlation rule) | 100100, 100101 | `bruteforce` |
+| Password spray: failed logons for 5+ different accounts / 5 min / same source | T1110.003 | ✅ (correlation rule) | 100100, 100102 | `New-TriageDataset.ps1 -Set 3` |
 | User added to local Administrators (SID-based, works on Turkish Windows) | T1098 | ✅ | 100110 | `localadmin` |
 | PowerShell with encoded command | T1059.001, T1027 | ✅ | 100120 | `encodedps` |
 | Burst of discovery commands: 4+ in 5 min / same user | T1082, T1087.001 | ✅ (correlation rule) | 100130-100133 | `discovery` |
@@ -79,7 +80,7 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 - [x] Triage agent v1: classify alerts with evidence, scored against labelled simulations ([results](docs/triage-results.md): 74% accuracy, 0% false positives, prompt injection resisted)
 - [x] Triage agent v2: re-triage earlier alerts when a correlation fires ([results](docs/triage-results.md): 100% on the 23-alert set, missed attacks 26% → 0%; the guard caught a prompt injection the model fell for)
 - [x] Harder dataset ([results](docs/triage-results.md#set-2-a-harder-dataset-run-2026-11-29)): v2 drops to 13%; the model fell for 2 of 4 injections that bypass the regex guard, a password spray across 6 accounts was never escalated, and the agent's own `net user` tripped a detection
-- [ ] Harden the guard, add a password-spray correlation, exclude the Wazuh agent from discovery rules; re-score both sets
+- [x] Triage v3 ([results](docs/triage-results.md#v3-fixes-from-set-2-tested-on-a-held-out-set-3-run-2026-11-29)): structural injection guard, password-spray correlation, Wazuh agent false positive fixed; **90% on a held-out set, 0 missed attacks, every injection stopped** (one by a margin of one word)
 - [ ] Compare a larger local model and Claude on both sets
 - [ ] Detection-writer agent v1: description → Sigma → tests → PR
 - [ ] Results write-up: accuracy, false positives, where the agent failed and why

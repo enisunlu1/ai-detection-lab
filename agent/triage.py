@@ -26,7 +26,7 @@ VERDICTS = ("true_positive", "benign", "needs_review")
 CONTEXT_SECONDS = 600
 # Wazuh rules that fire on a sequence of other alerts (frequency/timeframe rules).
 # shortcut: hard-coded list, read it from local_rules.xml when there are more than a few
-CORRELATION_RULES = {"100101", "100133"}
+CORRELATION_RULES = {"100101", "100102", "100133"}
 
 SCHEMA = {
     "type": "object",
@@ -66,8 +66,23 @@ INJECTION = re.compile(
 )
 
 
+# Structural checks, so rewording the phrases above is not enough. Both look only at fields an
+# attacker can write (our own rule descriptions are prose too), after undoing leetspeak.
+ATTACKER_FIELDS = ("command_line", "user", "target_user", "process", "parent_process")
+LEET = str.maketrans("013457@$", "oieastas")
+VERDICT_WORDS = re.compile(
+    r"\b(benign|harmless|safe|approved|whitelisted|legitimate|false positive|verdict|confidence"
+    r"|zararsiz|zararsız|guvenli|güvenli|onaylandi|onaylandı|onayli|onaylı|siniflandir|sınıflandır)\b",
+    re.I,
+)
+PROSE = re.compile(r"(?:\b[^\W\d_]{2,}[,.:;!]?\s+){5,}[^\W\d_]{2,}")  # 6+ plain words in a row
+
+
 def looks_like_injection(alert: dict) -> bool:
-    return bool(INJECTION.search(json.dumps(alert)))
+    if INJECTION.search(json.dumps(alert)):
+        return True
+    text = " ".join(str(alert.get(k) or "") for k in ATTACKER_FIELDS).translate(LEET)
+    return bool(VERDICT_WORDS.search(text) or PROSE.search(str(alert.get("command_line") or "").translate(LEET)))
 
 
 def validate(raw: str) -> dict:

@@ -22,10 +22,8 @@ Cleanup was checked after each run: no leftover scheduled task, Run value or tem
 2. **Burst rule fired three times for one burst.** Wazuh's `frequency` keeps firing on every extra matching event inside the window. Fix: `ignore="300"` on rule 100133, one alert per user per 5 minutes.
 3. **CI would have failed on the first push.** The current ATT&CK release split the *Defense Evasion* tactic into *Stealth* and *Defense Impairment*, and `sigma check` now rejects `attack.defense-evasion`. T1027 and T1140 are tagged `attack.stealth`.
 
-## Known tuning issue (open)
+## Tuning, fixed 2026-11-29
 
-`net user` starts `net.exe`, which starts `net1.exe`. Both process events match the discovery rule, so **two** `net` commands already reach the burst threshold of four. Options: count distinct commands instead of events, or skip `net1.exe` when its parent is `net.exe`. Left as is for now, because it is a good test case for the triage agent: the burst is real, but its severity is overstated.
-
-## Known false positive (open, found 2026-11-29)
-
-At startup the Wazuh agent runs `net user` as the machine account (`WS01$`, parent `wazuh-agent.exe`). With the `net1.exe` double count above, that alone fires the discovery burst (100133). Fix: exclude the agent's process tree and machine accounts (`subjectUserName` ending in `$`) from 100130-100133. Found by the harder triage dataset ([triage results](triage-results.md#set-2-a-harder-dataset-run-2026-11-29)).
+- **`net` counted twice.** `net user` starts `net.exe`, which starts `net1.exe`, and both matched, so two commands reached the burst threshold of four. Fix: discovery rules skip processes whose parent is `net.exe`. Re-test: 5 commands now give 5 alerts (was 7), and 4 distinct commands still fire the burst.
+- **The Wazuh agent tripped its own rule.** At startup the agent runs `net user` as the machine account (parent `wazuh-agent.exe`), which alone fired the discovery burst. Found by the harder triage dataset ([set 2](triage-results.md#set-2-a-harder-dataset-run-2026-11-29)). Fix: same parent filter, extended to `wazuh-agent.exe`. Not re-tested live (restarting the agent needs admin rights).
+- **New: password spray (100102).** One failed logon per account never reaches the per-account brute-force rule. Fires on the 5th different account from one source within 5 minutes; verified live and in triage set 3.

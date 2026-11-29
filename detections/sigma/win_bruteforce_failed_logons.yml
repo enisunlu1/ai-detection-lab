@@ -45,3 +45,31 @@ correlation:
 falsepositives:
     - Service accounts or scheduled tasks with an expired password
 level: medium
+---
+title: Possible Password Spray - Failed Logons For Many Accounts From One Source
+id: d693a053-fea8-4c43-a007-a3ad885f226b
+status: experimental
+description: |
+    Failed logons for five or more different accounts from the same source address
+    within five minutes. One try per account stays under per-account lockout and
+    never trips the brute-force rule above, so it needs its own correlation.
+    Tuning note: exclude jump hosts and VPN concentrators that front many users.
+author: enisunlu1
+date: 2026-11-29
+tags:
+    - attack.credential-access
+    - attack.t1110.003
+correlation:
+    type: value_count
+    rules:
+        - win_failed_logon
+    group-by:
+        - IpAddress
+    timespan: 5m
+    condition:
+        field: TargetUserName
+        gte: 5
+falsepositives:
+    - Shared terminal servers or jump hosts where many users mistype passwords
+    - A misconfigured application trying a list of service accounts
+level: high

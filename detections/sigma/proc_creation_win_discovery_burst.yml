@@ -38,10 +38,17 @@ detection:
     selection_ipconfig:
         Image|endswith: '\ipconfig.exe'
         CommandLine|contains: '/all'
-    condition: 1 of selection_*
+    filter_net1_child:
+        # net.exe starts net1.exe for the same command; count it once
+        Image|endswith: '\net1.exe'
+        ParentImage|endswith: '\net.exe'
+    filter_wazuh_agent:
+        # the Wazuh agent runs `net user` as SYSTEM for its inventory (found 2026-11-29)
+        ParentImage|endswith: '\wazuh-agent.exe'
+    condition: 1 of selection_* and not 1 of filter_*
 falsepositives:
     - Admins and helpdesk staff troubleshooting
-    - Inventory and monitoring agents
+    - Inventory and monitoring agents other than Wazuh
 level: low
 ---
 title: Burst Of Discovery Commands By One User

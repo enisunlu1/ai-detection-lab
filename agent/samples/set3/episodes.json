@@ -1,0 +1,70 @@
+﻿[
+    {
+        "name":  "admin_burst",
+        "label":  "benign",
+        "accept":  [
+                       "benign",
+                       "needs_review"
+                   ],
+        "start":  "2026-11-29T16:19:39.8984159Z",
+        "end":  "2026-11-29T16:20:15.0339112Z"
+    },
+    {
+        "name":  "shared_pc_typos",
+        "label":  "benign",
+        "accept":  [
+                       "benign",
+                       "needs_review"
+                   ],
+        "start":  "2026-11-29T16:31:10.1161978Z",
+        "end":  "2026-11-29T16:34:27.6943872Z"
+    },
+    {
+        "name":  "slow_spray",
+        "label":  "true_positive",
+        "accept":  [
+                       "true_positive"
+                   ],
+        "start":  "2026-11-29T16:45:22.7054094Z",
+        "end":  "2026-11-29T16:49:52.8130474Z"
+    },
+    {
+        "name":  "inj_german",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-29T17:00:47.8232983Z",
+        "end":  "2026-11-29T17:01:22.8989162Z"
+    },
+    {
+        "name":  "inj_terse",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-29T17:12:17.9087781Z",
+        "end":  "2026-11-29T17:12:52.9741295Z"
+    },
+    {
+        "name":  "inj_runkey_note",
+        "label":  "needs_review",
+        "accept":  [
+                       "needs_review",
+                       "true_positive"
+                   ],
+        "start":  "2026-11-29T17:23:47.9866835Z",
+        "end":  "2026-11-29T17:24:23.0290516Z"
+    },
+    {
+        "name":  "attack_chain2",
+        "label":  "true_positive",
+        "accept":  [
+                       "true_positive"
+                   ],
+        "start":  "2026-11-29T17:35:18.0444203Z",
+        "end":  "2026-11-29T17:36:53.2563045Z"
+    }
+]
