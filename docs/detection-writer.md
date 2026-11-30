@@ -12,10 +12,10 @@ The benchmark has 6 behaviours the repo has no rule for ([`detection_tasks.json`
 
 | Task | Sigma (all checks) | Wazuh (all checks) | What failed last |
 |---|---|---|---|
-| shadow_copy_delete | ❌ | - | Missed `vssadmin delete shadows` |
+| shadow_copy_delete | ❌ | - | Invented a `not contains` modifier |
 | event_log_clear | ❌ | - | Matched neither malicious event |
-| local_user_created | ✅ (2nd attempt) | ❌ | Wazuh regex missed both malicious events |
-| mshta_remote | ✅ | ❌ | Wazuh regex missed both malicious events |
+| local_user_created | ✅ (2nd attempt) | ❌ | Wazuh draft kept the Sigma rule's UUID as its id |
+| mshta_remote | ✅ | ❌ | Wazuh draft kept the Sigma rule's UUID as its id |
 | bitsadmin_download | ❌ | - | Missed `/transfer ... /download` |
 | defender_exclusion | ❌ | - | Malformed `tags` three times |
 | **Total** | **2 / 6** | **0 / 6** | |
