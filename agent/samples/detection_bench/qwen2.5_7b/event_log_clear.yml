@@ -1,0 +1,29 @@
+title: Windows Event Log Cleared Using wevtutil
+id: a7f662da-6d0a-4017-af45-16411dbb7fdd
+status: experimental
+description: 'Detection of the use of wevtutil to clear Windows event logs, which
+  is an uncommon and potentially malicious action.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1685/005/
+tags:
+- attack.collection
+- attack.t1685.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \wevtutil.exe
+    CommandLine|contains:
+    - /c
+    - /clear-log
+    - clear-log
+  condition: selection
+falsepositives:
+- Legitimate maintenance and administrative tasks
+- Querying event logs with wevtutil qe
+level: medium

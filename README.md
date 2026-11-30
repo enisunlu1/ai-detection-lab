@@ -87,7 +87,8 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 - [x] Agent Security Harness ([results](docs/injection-bench.md)): 90 planted injections across 3 fields, 6 languages/styles and 5 obfuscations. Guard v3 flagged 26%; the structural guard v4 flags 90% with no false flags on the real lab alerts, and attacks closed as benign drop from 8% to 2%
 - [x] SOC report agent ([sample](docs/reports/soc-report-sample.md)): volumes, triage outcome and tuning suggestions computed in code; the model writes only the summary, and every number in it is checked
 - [x] Detection-writer agent v1 ([results](docs/detection-writer.md)): description → Sigma → test events → Wazuh → `wazuh-analysisd -t`, with tool errors fed back to the model
-- [ ] Compare a larger local model and Claude on the triage sets and the detection-writer tasks
+- [x] Larger local model ([comparison](docs/model-comparison.md)): qwen2.5:7b vs llama3.2:3b on every benchmark. Not better overall: fewer false positives on the hard set but twice the missed attacks, and it obeyed planted notes 3.5× more often (38% vs 11%); guard v4 still stopped all 90
+- [ ] Compare a frontier model (Claude) on the same benchmarks
 - [ ] Results write-up: accuracy, false positives, where the agent failed and why
 - [ ] Demo video
 

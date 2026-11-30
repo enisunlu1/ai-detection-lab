@@ -1,0 +1,48 @@
+title: Local User Account Created from Command Line
+id: 7c2c1056-e1be-4402-aa18-ae0b433a730a
+status: experimental
+description: 'Detection of local user account creation via the command line using
+  `net user /add`.
+
+  This is a common method for administrative actions and can be indicative of unauthorized
+  activity.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1087/001/
+- https://attack.mitre.org/techniques/T1136/001/
+- https://attack.mitre.org/techniques/T1497/002/
+- https://attack.mitre.org/techniques/T1548/002/
+- https://attack.mitre.org/techniques/T1003/002/
+- https://attack.mitre.org/techniques/T1027/010/
+- https://attack.mitre.org/techniques/T1036/010/
+- https://attack.mitre.org/techniques/T1059/
+tags:
+- attack.collection
+- attack.execution
+- attack.privilege-escalation
+- attack.t1087
+- attack.t1136
+- attack.t1497
+- attack.t1548
+- attack.t1003
+- attack.t1027
+- attack.t1036
+- attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \net.exe
+    CommandLine|contains:
+    - /add
+    - -add
+  condition: selection
+  note: This rule does not match the command line `C:\Windows\system32\net1 user helpdesk
+    Winter2026! /add` because it does not contain the exact `net user` command.
+falsepositives:
+- Administrative tasks and legitimate user management
+level: medium

@@ -1,5 +1,5 @@
 title: Microsoft Defender Exclusion Added via PowerShell
-id: c00af53e-f077-414f-a817-223d74afbd48
+id: 1549eaf2-7d86-4deb-bdca-aed7a66d9945
 status: experimental
 description: 'Microsoft Defender exclusion added via PowerShell. This is a common
   technique used to evade detection.

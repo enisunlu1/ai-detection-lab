@@ -1,5 +1,5 @@
 title: Windows Event Log Cleared with wevtutil
-id: 343ef5aa-d978-446b-8785-23d916fb0d8c
+id: 005543a7-036c-49c4-a7f0-6a50457ae30c
 status: experimental
 description: 'Event log cleared with wevtutil. This could be a sign of malicious activity.
 

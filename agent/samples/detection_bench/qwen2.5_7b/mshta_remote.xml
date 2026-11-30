@@ -1,0 +1,8 @@
+<rule id="100900" level="7">
+  <if_group>windows</if_group>
+  <field name="win.eventdata.commandLine" type="pcre2">(?i)\\mshta\.exe.*\\b(runscript|runheadless|http|https)\\b</field>
+  <description>[lab] HTA Script Execution via mshta.exe by $(win.eventdata.subjectUserName)</description>
+  <mitre>
+    <id>T1216</id>
+  </mitre>
+</rule>

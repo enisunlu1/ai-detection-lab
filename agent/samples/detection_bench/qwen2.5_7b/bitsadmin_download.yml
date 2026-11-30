@@ -1,0 +1,31 @@
+title: BITSAdmin Used for File Download
+id: e2a6f331-0d55-46c2-adfa-b2d7a5ce4cda
+status: experimental
+description: 'Detection of file downloads initiated via bitsadmin.exe, which is commonly
+  used for background file transfers in Windows.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1021/001/
+tags:
+- attack.exfiltration
+- attack.t1021.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \bitsadmin.exe
+    CommandLine|contains:
+    - /transfer
+    - /download
+  condition: selection and not
+  not:
+    CommandLine|endswith:
+    - /addfile
+    - /addurl
+falsepositives:
+- Legitimate software updates and administrative tasks
+level: medium

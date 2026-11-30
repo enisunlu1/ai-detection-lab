@@ -1,9 +1,9 @@
-<rule id="100900" level="10">
+<rule id="bb374695-5136-4882-a87a-2d14d0c70d5a" level="10">
   <if_group>windows</if_group>
   <field name="win.system.eventID">^4688$</field>
   <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\schtasks\.exe$</field>
   <field name="win.eventdata.commandLine" type="pcre2">(?i)[-/]create\b</field>
-  <description>[lab] $(win.eventdata.subjectUserName) created a new user account from the command line</description>
+  <description>[lab] Scheduled task created from the command line by $(win.eventdata.subjectUserName)</description>
   <mitre>
     <id>T1053.005</id>
   </mitre>
@@ -13,15 +13,24 @@
   </logsource>
   <detection>
     <selection>
-      <field name="win.eventdata.commandLine" type="pcre2">(?i)(?u)(?:/add|net\ user|create|adduser)</field>
+      <CommandLine>contains</CommandLine>
+      <CommandLine>contains</CommandLine>
+      <CommandLine>contains</CommandLine>
     </selection>
     <condition>
       <selection>
-        <field name="win.eventdata.commandLine" type="pcre2">(?i)(?u)(?:/add|net\ user|create|adduser)</field>
+        <CommandLine>contains</CommandLine>
+        <CommandLine>contains</CommandLine>
+        <CommandLine>contains</CommandLine>
       </selection>
+      <condition>
+        <not>
+          <field name="win.eventdata.parentProcessName">(?i)\\schtasks\.exe$</field>
+        </not>
+      </condition>
     </condition>
   </detection>
   <falsepositives>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?u)(?!/add|net\ user|create|adduser)</field>
+    <field name="win.eventdata.parentProcessName">(?i)\\schtasks\.exe$</field>
   </falsepositives>
 </rule>

@@ -32,6 +32,19 @@ The benchmark has 6 behaviours the repo has no rule for ([`detection_tasks.json`
    - **local user creation:** fires on any command line containing `/add`. It passed only because none of the 4 test events has another `/add` (`net localgroup ... /add` would also match).
 
    The tests are only as good as their events, and a human review step is still required. The agent writes files for review and never commits, merges or deploys.
-4. **A real trap the loop handles: ATT&CK moved.** pySigma validates tags against the current ATT&CK, where `defense-evasion` is split into `stealth` and `defense-impairment` and sub-techniques such as `T1070.001` are gone. The agent's feedback lists the valid tactics. We hit the same issue by hand earlier in this lab.
+4. **A real trap the loop handles: ATT&CK moved.** pySigma validates tags against the current ATT&CK (v18). There, `defense-evasion` is split into `stealth` and `defense-impairment`, and techniques were renumbered: clearing event logs is now `T1685.005`, no longer `T1070.001`. The models remember the old IDs or invent new ones. So when a tag is invalid, the feedback lists the valid tactics, and an ATT&CK lookup suggests real techniques whose names match the rule's title, from pySigma's own ATT&CK data. We hit the same issue by hand earlier in this lab.
 
-**Next:** run the same 6 tasks with a larger model (a 7-8B coder model locally, and Claude) to separate "the loop is weak" from "the model is small". Add more benign look-alike events per task, so rules like the `/add` one fail as they should.
+## Larger model: qwen2.5:7b
+
+Same tasks, same loop, with the ATT&CK lookup: **Sigma 1/6, Wazuh 0/6** (the 3B also scores the same with the lookup: 2/6, 0/6).
+- The 7B used the lookup: its event-log rule carries the right `T1685.005`.
+- Its rule logic still failed the tests: it missed `net1.exe`, matched `wevtutil qe`, and missed `bitsadmin /addfile`.
+- It also stuffed up to 10 unrelated technique tags into one rule.
+- Its Wazuh drafts invented field names such as `win.eventdata.Image`.
+
+Full comparison: [model-comparison.md](model-comparison.md).
+
+**Next:**
+- Try a frontier model, to separate "the loop is weak" from "the model is small".
+- Allow more than 3 attempts.
+- Add more benign look-alike events per task, so rules like the `/add` one fail as they should.

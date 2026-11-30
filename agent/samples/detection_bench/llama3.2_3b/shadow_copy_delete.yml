@@ -1,26 +1,26 @@
-title: Deleted Volume Shadow Copies
-id: bb572413-8874-47ac-abfd-f2e1c645ff19
+title: Volume Shadow Copies Deleted
+id: 8627775e-155f-48fa-8571-451a268aae99
 status: experimental
-description: 'Volume Shadow Copies deleted by vssadmin or wmic, often used by ransomware
-  before encryption
-
-  to prevent data recovery.
+description: 'Volume Shadow Copies deleted by vssadmin or wmic, a common step before
+  ransomware encryption
 
   '
 author: detection-writer agent (needs human review)
 date: '2026-11-30'
 references:
-- https://attack.mitre.org/techniques/T1003/001/
+- https://attack.mitre.org/techniques/T1003/005/
 tags:
-- attack.t1003.001
-- attack.exfiltration
+- attack.t1556.005
+- attack.t1003.008
+level: medium
 logsource:
   category: process_creation
   product: windows
 detection:
   selection:
-    CommandLine|endswith: wmic shadowcopy delete
+    CommandLine|not contains:
+    - wmic shadowcopy delete
   condition: selection
 falsepositives:
-- Normal maintenance tasks (tune by parent process or command line)
-level: medium
+- Normal maintenance tasks
+- Software updates

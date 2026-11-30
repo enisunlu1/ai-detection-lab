@@ -1,0 +1,30 @@
+title: PowerShell Command to Add Microsoft Defender Exclusion
+id: c12a57e9-517a-47c8-91d3-c8acd2e307be
+status: experimental
+description: 'Detection of the use of PowerShell to add an exclusion to Microsoft
+  Defender using the Add-MpPreference cmdlet.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1059/012/
+tags:
+- attack.execution
+- attack.t1059.012
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \powershell.exe
+    CommandLine|contains:
+    - Add-MpPreference
+    - -Add-MpPreference
+    - -Add MpPreference
+    - -ExclusionProcess
+    - -Exclusionprocess
+  condition: selection
+falsepositives:
+- Legitimate administrative tasks
+level: medium

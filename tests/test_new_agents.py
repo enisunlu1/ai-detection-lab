@@ -100,3 +100,8 @@ def test_wazuh_rule_is_run_against_task_events_with_doubled_backslashes():
     # A full path with single backslashes never matches what Wazuh decodes (the lab's own early bug).
     full_path = GOOD_WAZUH.replace(r"(?i)\\wevtutil\.exe$", r"(?i)C:\\Windows\\System32\\wevtutil\.exe$")
     assert any("does NOT match" in p for p in dw.behaviour_problems(dw.wazuh_matches, full_path, TASK))
+
+
+def test_technique_lookup_uses_real_attack_data():
+    assert any(c.startswith("attack.t1218.005") for c in dw.technique_candidates("mshta runs an HTA script from a URL"))
+    assert any(c.startswith("attack.t1685.005") for c in dw.technique_candidates("Windows event log cleared with wevtutil"))

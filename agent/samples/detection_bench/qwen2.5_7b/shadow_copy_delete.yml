@@ -1,0 +1,38 @@
+title: Volume Shadow Copies Deleted by vssadmin or wmic
+id: a530ffbc-e2dc-4e66-bff4-0c50f4156d38
+status: experimental
+description: 'Detection of Volume Shadow Copies deletion using vssadmin or wmic, which
+  is a common tactic used by ransomware to hide their activities.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1070/004/
+- https://attack.mitre.org/techniques/T1485/001/
+- https://attack.mitre.org/techniques/T1003/008/
+- https://attack.mitre.org/techniques/T1006/
+- https://attack.mitre.org/techniques/T1564/
+- https://attack.mitre.org/techniques/T1665/
+tags:
+- attack.collection
+- attack.execution
+- attack.t1070
+- attack.t1485
+- attack.t1003
+- attack.t1006
+- attack.t1564
+- attack.t1665
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \vssadmin.exe
+    CommandLine|contains:
+    - delete shadows
+    - delete shadow copies
+  condition: selection
+falsepositives:
+- Backup and maintenance operations
+level: medium

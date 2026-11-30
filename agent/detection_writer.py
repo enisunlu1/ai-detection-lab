@@ -138,7 +138,22 @@ def sigma_problems(text: str) -> list:
                 # pySigma checks tags against the current ATT&CK (v18 split defense-evasion and removed some sub-techniques)
                 problems.append("valid tactic tags are: " + ", ".join(f"attack.{t}" for t in sorted(mitre_attack.mitre_attack_tactics.values()))
                                 + ". If a sub-technique like attack.t1070.001 is rejected, use its parent technique (attack.t1070).")
+                hints = technique_candidates(f"{rule.title} {rule.description}")
+                if hints:
+                    problems.append("real ATT&CK techniques whose names match this rule: " + "; ".join(hints))
     return problems
+
+
+def technique_candidates(text: str, limit: int = 8) -> list:
+    """Look up real techniques by name, so a wrong technique ID is fixed from data, not from the model's memory."""
+    stop = {"with", "from", "file", "files", "data", "when", "that", "this", "used", "using", "into", "runs", "rule"}
+    words = set(re.findall(r"[a-z]{4,}", text.lower())) - stop
+    scored = []
+    for tid, name in mitre_attack.mitre_attack_techniques.items():
+        weight = sum(len(w) for w in words & set(re.findall(r"[a-z]{4,}", name.lower())))  # longer shared words count more
+        if weight:
+            scored.append((-weight, tid, name))
+    return [f"attack.{tid.lower()} ({name})" for _, tid, name in sorted(scored)[:limit]]
 
 
 def sigma_matches(text: str, events: list) -> set:

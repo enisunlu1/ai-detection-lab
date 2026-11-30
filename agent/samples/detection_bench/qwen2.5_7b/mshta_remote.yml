@@ -1,0 +1,29 @@
+title: HTA Script Execution via mshta.exe
+id: f436e030-1459-4ef0-a3c5-cdb06dc7026c
+status: experimental
+description: 'Detection of mshta.exe running an HTA script from a URL, which is a
+  common technique used for executing arbitrary code.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1216/
+tags:
+- attack.execution
+- attack.t1216
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \mshta.exe
+    CommandLine|contains:
+    - runscript
+    - runheadless
+    - http
+    - https
+  condition: selection
+falsepositives:
+- Legitimate use of mshta.exe for testing or development
+level: medium

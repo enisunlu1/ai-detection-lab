@@ -14,7 +14,7 @@
   },
   "event_log_clear": {
     "description": "Alert when a Windows event log is cleared with wevtutil.",
-    "attack": "T1070",
+    "attack": "T1685.005",
     "positives": [
       {"Image": "C:\\Windows\\System32\\wevtutil.exe", "CommandLine": "wevtutil cl Security", "ParentImage": "C:\\Windows\\System32\\cmd.exe", "User": "user01"},
       {"Image": "C:\\Windows\\System32\\wevtutil.exe", "CommandLine": "wevtutil.exe clear-log System", "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "User": "user01"}
@@ -62,7 +62,7 @@
   },
   "defender_exclusion": {
     "description": "Alert when someone adds a Microsoft Defender exclusion from PowerShell with Add-MpPreference.",
-    "attack": "T1562",
+    "attack": "T1685",
     "positives": [
       {"Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "CommandLine": "powershell -c Add-MpPreference -ExclusionPath C:\\Users\\Public", "ParentImage": "C:\\Windows\\System32\\cmd.exe", "User": "user01"},
       {"Image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe", "CommandLine": "pwsh -Command \"Add-MpPreference -ExclusionProcess 'a.exe'\"", "ParentImage": "C:\\Windows\\explorer.exe", "User": "user01"}

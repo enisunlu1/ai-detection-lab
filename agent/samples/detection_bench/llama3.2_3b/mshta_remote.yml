@@ -1,5 +1,5 @@
 title: HTA Script Execution from URL
-id: 6c2da007-27a5-4ae0-ab6c-f5f49aca907d
+id: 9e0a75ed-3478-4abe-8530-574f79ce268f
 status: experimental
 description: 'Execution of mshta.exe with an HTA script from a URL, which can be used
   to execute malicious scripts.
