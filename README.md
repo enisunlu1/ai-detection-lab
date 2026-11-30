@@ -102,4 +102,4 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 
 Bu proje, SIEM'de en çok zaman alan iki işi (alarm/korelasyon kuralı yazmak ve gelen alarmları önceliklendirmek) AI agent'larla otomatikleştirmeyi deniyor. Ortam ev laboratuvarı: Docker'da Wazuh ve izlenen bir Windows uç nokta. Kurallar Sigma formatında yazılıyor, böylece Logsign, QRadar, Splunk gibi farklı SIEM'lere taşınabiliyor. Her değişikliği bir insan onaylıyor.
 
-**Author:** [@enisunlu1](https://github.com/enisunlu1) · LinkedIn: _add link_
+**Author:** [@enisunlu1](https://github.com/enisunlu1) · [LinkedIn](https://www.linkedin.com/in/enis-%C3%BCnl%C3%BC-2a459a145)
