@@ -57,6 +57,9 @@ flowchart LR
 
 All of these fire in the lab. Results, what broke and how it was fixed: [docs/results.md](docs/results.md).
 
+![Wazuh Threat Hunting filtered on rule.groups:lab_detection: a password spray across 6 accounts (100102, level 12), then an attack chain with a discovery burst, certutil, Run key, scheduled task and encoded PowerShell](docs/img/wazuh-lab-alerts.jpg)
+*One simulation run in the Wazuh dashboard: the password spray correlation fires on the 5th account, followed by the attack chain. The Windows user name is replaced with `user01`.*
+
 ## Quick start
 
 ```powershell
@@ -76,7 +79,7 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 - [x] First 3 detections in Sigma and Wazuh format, with simulations
 - [x] Lab running end-to-end: all 3 detections (4 Wazuh rules) fire from the simulations
 - [x] 4 more detections (discovery burst, certutil, scheduled task, Run key), all verified firing
-- [ ] Screenshots of alerts firing in the dashboard
+- [x] Screenshot of alerts firing in the dashboard
 - [x] Triage agent v1: classify alerts with evidence, scored against labelled simulations ([results](docs/triage-results.md): 74% accuracy, 0% false positives, prompt injection resisted)
 - [x] Triage agent v2: re-triage earlier alerts when a correlation fires ([results](docs/triage-results.md): 100% on the 23-alert set, missed attacks 26% → 0%; the guard caught a prompt injection the model fell for)
 - [x] Harder dataset ([results](docs/triage-results.md#set-2-a-harder-dataset-run-2026-11-29)): v2 drops to 13%; the model fell for 2 of 4 injections that bypass the regex guard, a password spray across 6 accounts was never escalated, and the agent's own `net user` tripped a detection
