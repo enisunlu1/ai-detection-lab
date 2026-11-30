@@ -1,0 +1,30 @@
+title: HTA Script Execution from URL
+id: 6c2da007-27a5-4ae0-ab6c-f5f49aca907d
+status: experimental
+description: 'Execution of mshta.exe with an HTA script from a URL, which can be used
+  to execute malicious scripts.
+
+  HTA (HTML Application) scripts can be used to execute malicious code.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+tags:
+- attack.execution
+- attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: mshta.exe
+    CommandLine|contains:
+    - 'url:'
+    - http://
+    - https://
+  condition: selection
+falsepositives:
+- Legitimate use of mshta.exe with HTA scripts from a URL
+level: medium

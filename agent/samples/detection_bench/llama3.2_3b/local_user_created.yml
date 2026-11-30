@@ -1,0 +1,29 @@
+title: Local User Account Created from Command Line
+id: 2f9bed26-4df9-48e6-b155-e9b2f7b50534
+status: experimental
+description: 'net user /add. A common way to create a new user account.
+
+  This rule is likely to catch legitimate user account creations, but may also catch
+
+  other commands that create a new user account.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+tags:
+- attack.persistence
+- attack.execution
+- attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - /add
+  condition: selection
+falsepositives:
+- Other commands that create a new user account (tune by parent process or task name)
+level: medium

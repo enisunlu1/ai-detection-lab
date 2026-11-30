@@ -1,0 +1,31 @@
+title: Microsoft Defender Exclusion Added via PowerShell
+id: c00af53e-f077-414f-a817-223d74afbd48
+status: experimental
+description: 'Microsoft Defender exclusion added via PowerShell. This is a common
+  technique used to evade detection.
+
+  Adding exclusions to Microsoft Defender can be done through various means, including
+  PowerShell.
+
+  This detection rule is designed to identify when a user adds an exclusion using
+  the Add-MpPreference cmdlet.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+tags:
+- attack.t1053.005: Microsoft Defender Exclusion Added via PowerShell
+- attack.persistence
+level: medium
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - Add-MpPreference
+  condition: selection
+falsepositives:
+- Legitimate use of Add-MpPreference for configuration or troubleshooting

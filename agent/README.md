@@ -1,6 +1,21 @@
 # Agents
 
-Two agents sit on top of the lab. **The triage agent (v3: re-triage on correlation, structural injection guard) is built and scored on three datasets** ([results](../docs/triage-results.md)); the detection-writer is still a design.
+Three agents and a benchmark sit on top of the lab, all on a local LLM (Ollama, `llama3.2:3b` by default):
+
+| Tool | What it does | Results |
+|---|---|---|
+| `triage.py` | One verdict per alert, re-triage on correlation, injection guard (v4) | [triage-results.md](../docs/triage-results.md) |
+| `detection_writer.py` | Description → Sigma → Wazuh rule, each checked by tools and test events; a human reviews the files | [detection-writer.md](../docs/detection-writer.md) |
+| `soc_report.py` | SOC report from alerts + verdicts: volumes, triage outcome, tuning suggestions | [sample report](../docs/reports/soc-report-sample.md) |
+| `injection_bench.py` | Prompt-injection benchmark for LLM triage: 90 planted payloads × language × obfuscation × field | [injection-bench.md](../docs/injection-bench.md) |
+
+```powershell
+python agent\detection_writer.py --task event_log_clear     # or --bench, or --description "..." --slug name
+python agent\soc_report.py --alerts agent\samples\set3\alerts.jsonl --verdicts agent\samples\set3\verdicts.jsonl --out report.md
+python agent\injection_bench.py build; python agent\injection_bench.py run; python agent\injection_bench.py score
+```
+
+The detection-writer needs `pip install pysigma pysigma-backend-sqlite sigma-cli` and, for the `wazuh-analysisd -t` step, the lab's Wazuh manager container. The other tools use only the standard library.
 
 ## Quick start: triage agent
 
@@ -29,16 +44,15 @@ Set 3 (`samples\set3\`, same commands with `set3`) is the held-out test for the 
 | `score.py` | Accuracy, false positive rate, missed attack rate, per episode, model alone vs model + guard |
 | `samples/` | Sanitized, labelled dataset from the lab; `verdicts.jsonl` (v2) and `verdicts-v1.jsonl` |
 
-## 1. Detection-writer agent
+## 1. Detection-writer agent (v1 built)
 
-**Input:** a plain-language description of a behaviour, e.g. *"alert when someone clears the Security event log"*.
+**Input:** a plain-language description of a behaviour, e.g. *"alert when someone clears the Security event log"*, plus, for the benchmark, malicious and benign example events ([`samples/detection_tasks.json`](samples/detection_tasks.json)).
 
-**Loop:**
-1. Draft a Sigma rule (title, logsource, detection, false positives, ATT&CK tags).
-2. Run `sigma check` + the repo's tests. Feed errors back and retry (max 3 attempts).
-3. Translate to a Wazuh rule and run `wazuh-analysisd -t` in the manager container.
-4. Fire the matching simulation and confirm the alert arrives.
-5. Open a pull request for **human review**. The agent never merges or deploys on its own.
+**Loop** (max 3 attempts per stage; every tool error goes back to the model):
+1. Draft a Sigma rule. Code sets `id`, `author`, `date` and `status`; the model does not invent them.
+2. Check it: `sigma check`, the repo's metadata rules, then run it against the events (pySigma → SQLite): every malicious event must match, no benign one may.
+3. Translate it to a Wazuh rule. Check the XML, run its regexes against the same events as Wazuh decodes them (doubled backslashes), then load it into the lab manager with `wazuh-analysisd -t` (the candidate file is removed afterwards).
+4. Write the files for **human review**. The agent never commits, pushes, merges or deploys. Firing the rule from a simulation on the endpoint is still manual in v1.
 
 ## 2. Triage agent
 

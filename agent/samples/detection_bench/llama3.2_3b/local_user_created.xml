@@ -1,0 +1,27 @@
+<rule id="100900" level="10">
+  <if_group>windows</if_group>
+  <field name="win.system.eventID">^4688$</field>
+  <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\schtasks\.exe$</field>
+  <field name="win.eventdata.commandLine" type="pcre2">(?i)[-/]create\b</field>
+  <description>[lab] $(win.eventdata.subjectUserName) created a new user account from the command line</description>
+  <mitre>
+    <id>T1053.005</id>
+  </mitre>
+  <logsource>
+    <category>process_creation</category>
+    <product>windows</product>
+  </logsource>
+  <detection>
+    <selection>
+      <field name="win.eventdata.commandLine" type="pcre2">(?i)(?u)(?:/add|net\ user|create|adduser)</field>
+    </selection>
+    <condition>
+      <selection>
+        <field name="win.eventdata.commandLine" type="pcre2">(?i)(?u)(?:/add|net\ user|create|adduser)</field>
+      </selection>
+    </condition>
+  </detection>
+  <falsepositives>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?u)(?!/add|net\ user|create|adduser)</field>
+  </falsepositives>
+</rule>

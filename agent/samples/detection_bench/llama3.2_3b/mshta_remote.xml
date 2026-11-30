@@ -1,0 +1,14 @@
+<rule id="100900" level="10">
+  <if_group>windows</if_group>
+  <field name="win.system.eventID">^4688$</field>
+  <field name="win.eventdata.newProcessName" type="pcre2">(?i)mshta\.exe$</field>
+  <field name="win.eventdata.commandLine" type="pcre2">(?i)[-/]url\?:\/\/[^\s]+</field>
+  <description>[lab] Execution of mshta.exe with an HTA script from a URL</description>
+  <mitre>
+    <id>T1053.005</id>
+  </mitre>
+  <condition>
+    <field name="win.eventdata.commandLine">(?i)mshta\.exe\ http://[^\s]+|mshta\.exe\ https://[^\s]+</field>
+    <negate>yes</negate>
+  </condition>
+</rule>

@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install tooling
-        run: pip install sigma-cli pysigma pytest
+        run: pip install sigma-cli pysigma pysigma-backend-sqlite pytest
       - name: sigma check
         run: sigma check --fail-on-error --fail-on-issues detections/sigma
       - name: Rule and agent tests

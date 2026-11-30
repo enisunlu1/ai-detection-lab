@@ -1,0 +1,28 @@
+title: Bitsadmin Downloaded File
+id: c8bc68c3-b5fb-45ab-95f1-bea6c84f2f7b
+status: experimental
+description: 'Bitsadmin is a download manager that can be used to download files.
+
+  This rule will alert when Bitsadmin is used to download a file.
+
+  '
+author: detection-writer agent (needs human review)
+date: '2026-11-30'
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+tags:
+- attack.t1053.005
+- attack.execution
+- attack.persistence
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: bitsadmin.exe
+    CommandLine|contains:
+    - /addfile
+  condition: selection
+falsepositives:
+- Software installers and deployment scripts (tune by parent process or task name)
+level: medium

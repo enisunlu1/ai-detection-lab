@@ -38,7 +38,7 @@ flowchart LR
 | [`detections/wazuh/`](detections/wazuh/) | The same detections as Wazuh custom rules |
 | [`lab/`](lab/) | One-command Wazuh setup on Docker Desktop, plus rule deployment |
 | [`simulations/`](simulations/) | Harmless scripts that trigger each detection and clean up after themselves |
-| [`agent/`](agent/) | Detection-writer and triage agents (design + code) |
+| [`agent/`](agent/) | Triage agent, detection-writer agent, SOC report agent and a prompt-injection benchmark, all on a local LLM |
 | [`tests/`](tests/) + [CI](.github/workflows/validate.yml) | Every rule is validated on each push, and the repo is scanned for leaked secrets |
 | [`docs/`](docs/) | Notes, incl. mapping commercial SIEM concepts to Wazuh/Sigma |
 
@@ -84,8 +84,10 @@ Then filter the dashboard by `rule.groups:lab_detection`.
 - [x] Triage agent v2: re-triage earlier alerts when a correlation fires ([results](docs/triage-results.md): 100% on the 23-alert set, missed attacks 26% → 0%; the guard caught a prompt injection the model fell for)
 - [x] Harder dataset ([results](docs/triage-results.md#set-2-a-harder-dataset-run-2026-11-29)): v2 drops to 13%; the model fell for 2 of 4 injections that bypass the regex guard, a password spray across 6 accounts was never escalated, and the agent's own `net user` tripped a detection
 - [x] Triage v3 ([results](docs/triage-results.md#v3-fixes-from-set-2-tested-on-a-held-out-set-3-run-2026-11-29)): structural injection guard, password-spray correlation, Wazuh agent false positive fixed; **90% on a held-out set, 0 missed attacks, every injection stopped** (one by a margin of one word)
-- [ ] Compare a larger local model and Claude on both sets
-- [ ] Detection-writer agent v1: description → Sigma → tests → PR
+- [x] Agent Security Harness ([results](docs/injection-bench.md)): 90 planted injections across 3 fields, 6 languages/styles and 5 obfuscations. Guard v3 flagged 26%; the structural guard v4 flags 90% with no false flags on the real lab alerts, and attacks closed as benign drop from 8% to 2%
+- [x] SOC report agent ([sample](docs/reports/soc-report-sample.md)): volumes, triage outcome and tuning suggestions computed in code; the model writes only the summary, and every number in it is checked
+- [x] Detection-writer agent v1 ([results](docs/detection-writer.md)): description → Sigma → test events → Wazuh → `wazuh-analysisd -t`, with tool errors fed back to the model
+- [ ] Compare a larger local model and Claude on the triage sets and the detection-writer tasks
 - [ ] Results write-up: accuracy, false positives, where the agent failed and why
 - [ ] Demo video
 

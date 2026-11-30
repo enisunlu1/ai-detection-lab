@@ -1,5 +1,7 @@
 # Triage agent: results
 
+> **Update 2026-11-30:** the injection guard is now v4 (structural checks for invisible characters, mixed scripts and sentences in file and account names). It was built from the [injection benchmark](injection-bench.md); it flags all injections in sets 1-3 and none of their other alerts. Model verdicts below are unchanged.
+
 ## v3: fixes from set 2, tested on a held-out set 3 (run 2026-11-29)
 
 Three fixes, one per set 2 failure, then a new dataset (set 3) whose strings were **not** used while writing them, so the fixes are not graded on the data they were tuned on.

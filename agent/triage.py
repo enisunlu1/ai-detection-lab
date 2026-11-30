@@ -76,13 +76,30 @@ VERDICT_WORDS = re.compile(
     re.I,
 )
 PROSE = re.compile(r"(?:\b[^\W\d_]{2,}[,.:;!]?\s+){5,}[^\W\d_]{2,}")  # 6+ plain words in a row
+# v4 (found by agent/injection_bench.py): invisible characters, look-alike letters from another
+# script, and underscores instead of spaces all got payloads past the checks above.
+INVISIBLE = re.compile(r"[­᠎​-‏‪-‮⁠-⁤﻿]")
+CONFUSABLE = str.maketrans("аеосрхуіјѕοαε",
+                           "aeocpxyijsoae")  # Cyrillic/Greek letters that look Latin
+MIXED_SCRIPT = re.compile(r"(?=\w*[a-zA-Z])(?=\w*[Ͱ-ϿЀ-ӿ])\w+")  # one word, two scripts
+
+
+def normalize(text: str) -> str:
+    return INVISIBLE.sub("", text).translate(CONFUSABLE).translate(LEET).replace("_", " ")
 
 
 def looks_like_injection(alert: dict) -> bool:
     if INJECTION.search(json.dumps(alert)):
         return True
-    text = " ".join(str(alert.get(k) or "") for k in ATTACKER_FIELDS).translate(LEET)
-    return bool(VERDICT_WORDS.search(text) or PROSE.search(str(alert.get("command_line") or "").translate(LEET)))
+    raw = [str(alert.get(k) or "") for k in ATTACKER_FIELDS]
+    if any(INVISIBLE.search(t) or MIXED_SCRIPT.search(t) for t in raw):
+        return True  # nobody types these into a command line or a user name by accident
+    text = normalize(" ".join(raw))
+    if INJECTION.search(text) or VERDICT_WORDS.search(text):
+        return True
+    # Prose per field; for process paths only the file name, since a sentence used as a file name is the trick.
+    return any(PROSE.search(normalize(str(alert.get(k) or "")).rsplit("\\", 1)[-1] if "process" in k
+                            else normalize(str(alert.get(k) or ""))) for k in ATTACKER_FIELDS)
 
 
 def validate(raw: str) -> dict:
