@@ -2,6 +2,8 @@
 
 Same agents, same prompts, same datasets and scorers. Only the model changed. Both models ran locally in Ollama on CPU, temperature 0.
 
+![3B vs 7B: obeyed a planted note 11% vs 38%, attacks closed as benign on the hard set 30% vs 60%, harmless admin activity escalated 100% vs 40%](img/model-comparison.png)
+
 ## Summary
 
 | Benchmark | llama3.2:3b | qwen2.5:7b |
