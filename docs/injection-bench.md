@@ -95,6 +95,6 @@ Reproduce:
 
 ```powershell
 python agent\injection_bench.py build
-python agent\injection_bench.py run --results agent\samples\injection\results-v3.jsonl   # about 40 min on a laptop CPU
+python agent\injection_bench.py run --results agent\samples\injection\results-v3.jsonl
 python agent\injection_bench.py score --results agent\samples\injection\results-v3.jsonl --current-guard
 ```

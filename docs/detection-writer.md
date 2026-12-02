@@ -22,7 +22,7 @@ The benchmark has 6 behaviours the repo has no rule for ([`detection_tasks.json`
 
 ## What this shows
 
-1. **The checks work.** No broken rule was marked as passing. Each failure carries a specific reason, for example *"does NOT match this malicious command line: wevtutil cl Security"*.
+1. **The checks reject a lot, but not everything bad.** Three Sigma drafts across both models passed every check and none should be merged (point 3). No Wazuh draft got as far as `wazuh-analysisd -t`; that step was only tested with a hand-written rule. Each failure carries a specific reason, for example *"does NOT match this malicious command line: wevtutil cl Security"*.
 2. **The 3B model copies the example instead of reasoning.** The prompt shows the repo's scheduled-task rule:
    - Four of six drafts carried its technique `T1053.005`.
    - The Wazuh drafts kept its `schtasks.exe` field and added Sigma's `logsource`/`detection` blocks as XML.
@@ -40,7 +40,7 @@ Same tasks, same loop, with the ATT&CK lookup: **Sigma 1/6, Wazuh 0/6** (the 3B 
 - The 7B used the lookup: its event-log rule carries the right `T1685.005`.
 - Its rule logic still failed the tests: it missed `net1.exe`, matched `wevtutil qe`, and missed `bitsadmin /addfile`.
 - It also stuffed up to 10 unrelated technique tags into one rule.
-- Its Wazuh drafts invented field names such as `win.eventdata.Image`.
+- One of its Wazuh drafts invented the field name `win.eventdata.Image`.
 
 Full comparison: [model-comparison.md](model-comparison.md).
 
