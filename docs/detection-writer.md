@@ -10,6 +10,8 @@ The benchmark has 6 behaviours the repo has no rule for ([`detection_tasks.json`
 
 ## Score
 
+![Of 12 Sigma attempts, 3 passed every check, 0 Wazuh rules passed, 0 worth merging](img/detection-writer.png)
+
 | Task | Sigma (all checks) | Wazuh (all checks) | What failed last |
 |---|---|---|---|
 | shadow_copy_delete | ❌ | - | Invented a `not contains` modifier |
@@ -36,7 +38,7 @@ The benchmark has 6 behaviours the repo has no rule for ([`detection_tasks.json`
 
 ## Larger model: qwen2.5:7b
 
-Same tasks, same loop, with the ATT&CK lookup: **Sigma 1/6, Wazuh 0/6** (the 3B also scores the same with the lookup: 2/6, 0/6).
+Same tasks, same loop, with the ATT&CK lookup (added after seeing failures on these same tasks, so not held-out): **Sigma 1/6, Wazuh 0/6** (the 3B also scores the same with the lookup: 2/6, 0/6).
 - The 7B used the lookup: its event-log rule carries the right `T1685.005`.
 - Its rule logic still failed the tests: it missed `net1.exe`, matched `wevtutil qe`, and missed `bitsadmin /addfile`.
 - It also stuffed up to 10 unrelated technique tags into one rule.

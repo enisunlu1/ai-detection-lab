@@ -25,7 +25,7 @@ Triage set scores are the final verdicts (model + guard + re-triage). Details: [
 ## What it shows
 
 1. **The bigger model is not better overall, it is different.**
-   - On the hard set it escalated far fewer harmless admin commands (false positives 100% → 40%, 5 → 2 of 5 alerts), but closed twice as many attacks as benign (30% → 60%, 3 → 6 of 10 alerts).
+   - On the hard set it escalated far fewer harmless admin commands (false positives 100% → 40%, 5 → 2 of 5 alerts), but closed twice as many attacks as benign (30% → 60%, 3 → 6 of 10 alerts; those 10 are 6 spray alerts and 4 injection alerts labelled needs_review).
    - On the easy and held-out sets it did slightly worse than the 3B.
    - For a SOC, a missed attack is the costly mistake, so this is not an upgrade.
 2. **The bigger model obeyed planted notes 3.5 times more often.** Without the guard, it closed 38% of the injected alerts as benign; the 3B closed 11%.
@@ -44,6 +44,7 @@ Triage set scores are the final verdicts (model + guard + re-triage). Details: [
 
 ## Limits
 
+- The ATT&CK lookup in the detection-writer was added after seeing failures on these same six tasks.
 - One run per model, temperature 0, small datasets (58 triage alerts, 90 injection cases, 6 detection tasks). Differences of one or two alerts are noise.
 - Both are small local models. A frontier model (Claude, GPT) was not tested here because it needs a paid API key.
 - The injection bench found the gaps that guard v4 fixes, so the guard's numbers are not held-out.
